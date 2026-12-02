@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alzheimer’s Together tracker | Daily check-ins for carers</title>
+<meta name="description" content="A kind, private daily tracker for families and carers in the UK. Notice patterns, look after yourself and prepare a summary for your GP.">
+<meta property="og:title" content="Alzheimer’s Together tracker | Daily check-ins for carers">
+<meta property="og:description" content="Record their day and your wellbeing. Your check-ins stay on your device, with private reports for GP appointments.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1F5B6B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F5B6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Comfortaa:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F2F7F9; --surface: #FFFFFF; --ink: #1B2F36; --soft: #44606A; --line: #BCD2D9;
+  --primary: #1F5B6B; --on-primary: #FFFFFF; --brand: #D3E3E8;
+  --mist: #D6ECF4;  --mist-e: #5FA3BB;
+  --blush: #F9E3E1; --blush-e: #D4807A;
+  --lilac: #E7E2F5; --lilac-e: #8D7BC4;
+  --sage: #DDEBD8;  --sage-e: #6E9D63;
+  --amber: #FDEBD3; --amber-e: #D98A2B;
+  --focus: #B25E00; --warn: #8A3B12;
+  color-scheme: light;
+}
+html.dark {
+  --bg: #0E1A1F; --surface: #15272D; --ink: #E7F1F3; --soft: #A9C2C9; --line: #2E4A53;
+  --primary: #7FC6DA; --on-primary: #0E1A1F; --brand: #1B343C;
+  --mist: #1B3A47;  --mist-e: #5FA3BB;
+  --blush: #3A2527; --blush-e: #D4807A;
+  --lilac: #2A2640; --lilac-e: #9D8BD4;
+  --sage: #22382A;  --sage-e: #7FB074;
+  --amber: #3F2C14; --amber-e: #E3993A;
+  --focus: #F2B15E; --warn: #F2B38A;
+  color-scheme: dark;
+}
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1.125rem/1.55 "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+h1, h2, h3, h4, .brand-name { font-family: Comfortaa, "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-weight: 700; line-height: 1.2; }
+h2 { margin: 0 0 0.3rem; font-size: 1.5rem; color: var(--primary); }
+h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+h4 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+p { margin: 0 0 0.75rem; max-width: 40rem; }
+a { color: var(--primary); font-weight: 700; }
+.ic { display: inline-flex; vertical-align: middle; flex: none; }
+.ic svg { display: block; }
+.hint { color: var(--soft); font-size: 1rem; margin: -0.2rem 0 0.7rem; }
+.optional { color: var(--soft); font-weight: 400; font-size: 1rem; }
+.warning { color: var(--warn); font-weight: 700; }
+
+.app-header { background: var(--brand); padding: 0.75rem 1rem 0; }
+.header-inner, .main { max-width: 62rem; margin: 0 auto; }
+.brand-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.7rem; }
+.brand-mark { color: var(--primary); }
+.brand-name { font-size: 1.2rem; }
+.brand-name span { font-weight: 400; }
+.brand-subtitle { color: var(--soft); font-size: 0.95rem; }
+.header-tools { display: flex; align-items: center; gap: 0.4rem; }
+.private-label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; font-weight: 700; color: var(--primary); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--primary); cursor: pointer; }
+.icon-btn:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.intro { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center; padding: 1.1rem 0 1.25rem; }
+.intro h1 { margin: 0 0 0.45rem; font-size: clamp(1.8rem, 5vw, 2.6rem); font-family: Comfortaa, "Trebuchet MS", system-ui, sans-serif; }
+.intro p { margin: 0; max-width: 34rem; }
+.intro img { width: clamp(9rem, 26vw, 15rem); height: auto; border-radius: 1rem; display: block; }
+@media (max-width: 600px) { .intro { grid-template-columns: 1fr; } .intro img { order: -1; width: 8.5rem; } }
+.tab-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.tab-link { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem 0.4rem; min-height: 3rem; border-radius: 0.8rem 0.8rem 0 0; text-decoration: none; font-weight: 700; color: var(--ink); }
+.tab-link[aria-current="page"] { background: var(--bg); color: var(--primary); }
+
+.tab-link:focus-visible, .btn:focus-visible, .icon-btn:focus-visible, textarea:focus-visible, input[type="text"]:focus-visible,
+summary:focus-visible, a:focus-visible, .date-button:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.main { padding: 1.5rem 1rem 3rem; }
+.screen-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.screen-heading p { margin: 0; color: var(--soft); }
+.question-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0; }
+@media (min-width: 760px) { .question-grid { grid-template-columns: 1fr 1fr; } }
+.full-width { grid-column: 1 / -1; }
+.section-gap { margin-top: 1.25rem; }
+.question-card { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 0.9rem; padding: 1rem 1.1rem; min-width: 0; }
+.tone-confusion { border-left-color: var(--blush-e); }
+.tone-mood { border-left-color: var(--mist-e); }
+.tone-carer { border-left-color: var(--lilac-e); }
+.support-panel { background: var(--sage); border: 2px solid var(--sage-e); }
+.blue-panel { background: var(--mist); border: 2px solid var(--mist-e); }
+.alert-panel { display: flex; gap: 0.8rem; background: var(--amber); border: 2px solid var(--amber-e); border-radius: 0.9rem; padding: 1rem; margin: 1rem 0; }
+.alert-panel > span { color: var(--amber-e); flex: none; padding-top: 0.1rem; }
+.alert-panel.support-panel { background: var(--sage); border-color: var(--sage-e); }
+.alert-panel.support-panel > span { color: var(--sage-e); }
+.alert-panel p:last-child { margin-bottom: 0; }
+.example-banner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; background: var(--mist); border: 2px solid var(--mist-e); border-radius: 0.9rem; padding: 0.8rem 1rem; margin-bottom: 1rem; font-weight: 700; }
+.status { min-height: 1.6rem; margin: 0.75rem 0 0; font-weight: 700; }
+.empty-state { background: var(--surface); border: 1px dashed var(--line); border-radius: 0.9rem; padding: 1.75rem 1.25rem; text-align: center; }
+.empty-state p { margin-left: auto; margin-right: auto; }
+.empty-state .ic { color: var(--primary); margin-bottom: 0.5rem; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 700; margin-bottom: 0.3rem; float: left; width: 100%; }
+legend + * { clear: both; }
+legend .row { display: inline-flex; align-items: center; gap: 0.5rem; }
+.choice-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choice-label { position: relative; }
+.choice-label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice-label span { display: inline-block; min-height: 2.75rem; padding: 0.6rem 0.9rem; line-height: 1.3; border: 2px solid var(--line); border-radius: 0.75rem; background: var(--surface); }
+.choice-label:hover span { border-color: var(--primary); }
+.choice-label input:checked + span { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
+.choice-label input[type="checkbox"]:checked + span::before { content: "\2713\00a0"; }
+.choice-label input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sudden-label { position: relative; display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; cursor: pointer; margin-bottom: 0.4rem; }
+.sudden-label input { width: 1.5rem; height: 1.5rem; accent-color: var(--primary); }
+.note-header { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.note-header h3 { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+.char-count { color: var(--soft); font-size: 0.95rem; margin: 0.3rem 0 0; text-align: right; }
+textarea, input[type="text"] { font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 0.6rem; padding: 0.6rem 0.75rem; max-width: 100%; }
+textarea { width: 100%; min-height: 5.5rem; resize: vertical; }
+input[type="text"] { width: 100%; max-width: 26rem; }
+.field-label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.save-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.privacy-note { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--soft); }
+.date-button { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0.5rem 1rem; border: 2px solid var(--primary); border-radius: 0.75rem; background: var(--surface); color: var(--primary); font-weight: 700; }
+.date-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font: inherit; font-weight: 700; cursor: pointer; min-height: 3rem; padding: 0.65rem 1.25rem; border-radius: 0.75rem; border: 2px solid var(--primary); background: var(--primary); color: var(--on-primary); text-decoration: none; }
+.btn.outline { background: transparent; color: var(--primary); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--primary); }
+.btn.link { border: 0; background: transparent; color: var(--primary); text-decoration: underline; padding: 0.25rem 0; min-height: 2.25rem; }
+.btn.sm { min-height: 2.5rem; padding: 0.35rem 0.9rem; font-size: 1rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 0.4rem; }
+.segmented label { position: relative; }
+.segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segmented span { display: inline-block; padding: 0.5rem 0.9rem; min-height: 2.5rem; border: 2px solid var(--line); border-radius: 0.75rem; background: var(--surface); }
+.segmented input:checked + span { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
+.segmented input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+svg.chart { display: block; width: 100%; height: auto; }
+.base { stroke: var(--line); stroke-width: 1; }
+.bar.conf { fill: var(--blush-e); } .bar.mood { fill: var(--mist-e); } .bar.carer { fill: var(--lilac-e); } .bar.zero { fill: var(--soft); }
+.tick { fill: var(--soft); font-size: 11px; font-family: inherit; }
+.stat-list { list-style: none; margin: 0; padding: 0; }
+.stat-list li { margin-bottom: 0.8rem; }
+.stat-label { display: flex; justify-content: space-between; gap: 0.75rem; }
+.meter { height: 0.6rem; margin-top: 0.25rem; background: var(--line); border-radius: 999px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--primary); }
+.stat-label.small { font-size: 1rem; margin-top: 0.4rem; }
+
+.export-heading { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem; color: var(--primary); }
+.export-heading h3 { margin: 0; color: var(--ink); }
+.export-form { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.export-include { margin-bottom: 1rem; }
+.export-include label { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; cursor: pointer; }
+.export-include input { width: 1.4rem; height: 1.4rem; accent-color: var(--primary); }
+.export-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+pre.summary-preview, textarea.summary-box { font: inherit; font-size: 1rem; white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.8rem; margin: 0.6rem 0 0; overflow-wrap: anywhere; }
+details > summary { cursor: pointer; font-weight: 700; padding: 0.4rem 0; }
+.log-entry { border-top: 1px solid var(--line); padding: 0.8rem 0; }
+.log-entry p { margin: 0 0 0.3rem; }
+.log-entry-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+.helpline { margin-top: 1rem; }
+.helpline a { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.helpline p { color: var(--soft); margin: 0.2rem 0 0; }
+.support-list { margin: 0 0 0.75rem; padding-left: 1.2rem; }
+.support-list li { margin-bottom: 0.5rem; }
+.footer { text-align: center; color: var(--soft); font-size: 1rem; padding: 1rem 1rem 2rem; }
+.footer p { margin: 0 auto; display: inline-flex; align-items: center; gap: 0.4rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:1rem">This tracker needs JavaScript to run.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "at-tracker-standalone-v1";
+  var MEDICAL_ADVICE = "Sudden confusion or a sharp change in behaviour can be a sign of infection or illness. Contact the GP or NHS 111 promptly. In an emergency, call 999.";
+  var CARER_MESSAGE = "You have marked a few hard days this week. Your health matters as much as theirs. You could ask your council for a carer’s assessment, or call Carers UK on 0808 808 7777.";
+  var choices = {
+    confusion: ["None", "A little", "More than usual", "A lot"],
+    mood: ["Distressed", "Low", "Okay", "Good", "Very good"],
+    sleep: ["Slept well", "Broken sleep", "Hardly slept"],
+    eating: ["As usual", "Less than usual", "Very little"],
+    carer: ["Struggling", "Tired", "Coping", "Doing well"]
+  };
+  var noticedOptions = [
+    "Repeating questions", "Restless or pacing", "Upset or agitated", "Worse in the evening",
+    "Needed help with washing or dressing", "Struggled to find words", "Did not recognise someone familiar",
+    "Saw or heard things that were not there", "Tried to leave the house"
+  ];
+  var helpedOptions = ["Music", "Photos and memories", "A walk or fresh air", "Familiar routine", "Quiet time", "Company"];
+
+  var SCALE = { confusion: { max: 3, off: 0 }, mood: { max: 5, off: 1 }, carer: { max: 4, off: 1 } };
+
+  var ICONS = {
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/>',
+    support: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+    arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+    leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    pen: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+  };
+  function icon(name, size) {
+    var s = document.createElement("span");
+    s.className = "ic";
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
+    return s;
+  }
+
+  function h(tag, props) {
+    var e = document.createElement(tag), k, i;
+    if (props) for (k in props) {
+      var v = props[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+      else if (k === "checked" || k === "disabled" || k === "hidden") { e[k] = !!v; }
+      else if (k === "value") e.value = v;
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (i = 2; i < arguments.length; i++) add(e, arguments[i]);
+    return e;
+  }
+  function add(parent, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(parent, x); }); return; }
+    parent.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  function dayKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseDay(k) { var p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function readableDate(k) { return parseDay(k).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", ""); }
+  function shortDate(k) { return parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+  function pickerDate(k) { return parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+
+  function emptyStore() { return { entries: [], name: "", theme: null, example: false }; }
+  function blankEntry(date) { return { date: date, sudden: false, confusion: null, mood: null, sleep: null, eating: null, carer: null, noticed: [], helped: [], note: "" }; }
+  function hasAnswers(e) {
+    return e.sudden || e.confusion !== null || e.mood !== null || e.sleep !== null || e.eating !== null || e.carer !== null ||
+      e.noticed.length > 0 || e.helped.length > 0 || e.note.trim().length > 0;
+  }
+  function cleanEntry(raw) {
+    if (!raw || typeof raw.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null;
+    var e = blankEntry(raw.date);
+    ["confusion", "mood", "sleep", "eating", "carer"].forEach(function (f) {
+      var v = raw[f];
+      e[f] = (typeof v === "number" && v >= 0 && v < choices[f].length) ? v : null;
+    });
+    e.sudden = raw.sudden === true;
+    e.noticed = Array.isArray(raw.noticed) ? raw.noticed.filter(function (x) { return noticedOptions.indexOf(x) >= 0; }) : [];
+    e.helped = Array.isArray(raw.helped) ? raw.helped.filter(function (x) { return helpedOptions.indexOf(x) >= 0; }) : [];
+    e.note = typeof raw.note === "string" ? raw.note.slice(0, 400) : "";
+    return e;
+  }
+  function parseStore(text) {
+    var s = emptyStore(), raw;
+    try { raw = JSON.parse(text); } catch (err) { return s; }
+    if (!raw || !Array.isArray(raw.entries)) return s;
+    s.entries = raw.entries.map(cleanEntry).filter(Boolean).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    s.name = typeof raw.name === "string" ? raw.name.slice(0, 80) : "";
+    s.theme = raw.theme === "dark" || raw.theme === "light" ? raw.theme : null;
+    s.example = raw.example === true;
+    return s;
+  }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function saveEntry(store, e) {
+    var next = copy(store), item = copy(e);
+    if (next.example) { next.entries = []; next.example = false; }
+    next.entries = next.entries.filter(function (x) { return x.date !== item.date; });
+    next.entries.push(item);
+    next.entries.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    return next;
+  }
+  function inPeriod(entries, n, today) {
+    var first = dayKey(addDays(today, -(n - 1))), last = dayKey(today);
+    return entries.filter(function (e) { return e.date >= first && e.date <= last; });
+  }
+  function needsCarerSupport(entries, today) {
+    return inPeriod(entries, 7, today).filter(function (e) { return e.carer === 0 || e.carer === 1; }).length >= 3;
+  }
+  function counts(entries, field) {
+    var m = {};
+    entries.forEach(function (e) { if (e[field] !== null) m[e[field]] = (m[e[field]] || 0) + 1; });
+    return Object.keys(m).map(function (i) { return { label: choices[field][Number(i)], count: m[i] }; })
+      .sort(function (a, b) { return b.count - a.count; });
+  }
+  function topItems(entries, field) {
+    var m = {};
+    entries.forEach(function (e) { e[field].forEach(function (x) { m[x] = (m[x] || 0) + 1; }); });
+    return Object.keys(m).map(function (l) { return { label: l, count: m[l] }; }).sort(function (a, b) { return b.count - a.count; });
+  }
+  function answerLabel(e, f) { return e[f] === null ? "not answered" : choices[f][e[f]].toLowerCase(); }
+
+  function makeExamples(today) {
+    var rows = [
+      { c: 1, m: 3, sl: 0, ea: 0, no: [], he: ["Music", "Familiar routine"], k: 2, note: "Calm morning. Music after breakfast." },
+      { c: 1, m: 2, sl: 0, ea: 0, no: ["Repeating questions"], he: ["Photos and memories"], k: 2, note: "" },
+      { c: 2, m: 1, sl: 1, ea: 0, no: ["Repeating questions", "Worse in the evening", "Restless or pacing"], he: ["Quiet time"], k: 1, note: "Up three times in the night. More muddled by lunchtime and worse after tea." },
+      { c: 1, m: 2, sl: 0, ea: 0, no: ["Repeating questions"], he: ["A walk or fresh air", "Music"], k: 2, note: "A short walk after lunch seemed to help." },
+      { c: 1, m: 3, sl: 0, ea: 0, no: ["Struggled to find words"], he: ["Photos and memories", "Company"], k: 3, note: "Daughter visited. They looked through old photos together." },
+      { c: 1, m: 2, sl: 0, ea: 1, no: ["Upset or agitated", "Worse in the evening"], he: ["Quiet time"], k: 2, note: "Skipped lunch. Upset and snappy by mid afternoon." },
+      { c: 2, m: 1, sl: 1, ea: 0, no: ["Repeating questions", "Worse in the evening", "Restless or pacing", "Needed help with washing or dressing"], he: ["Music"], k: 1, note: "Poor night again. Needed more help with washing and dressing." },
+      { c: 3, m: 1, sl: 2, ea: 1, no: ["Repeating questions", "Struggled to find words", "Worse in the evening"], he: ["Quiet time"], k: 0, sudden: true, note: "Much more confused than usual and a little feverish. Rang the GP and got an appointment the same day." },
+      { c: 2, m: 2, sl: 1, ea: 1, no: ["Repeating questions", "Worse in the evening"], he: ["Quiet time", "Company"], k: 1, note: "The GP found an infection and started treatment." },
+      { c: 1, m: 2, sl: 0, ea: 0, no: ["Repeating questions"], he: ["Music"], k: 2, note: "Settling back to their usual self." },
+      { c: 1, m: 3, sl: 0, ea: 0, no: [], he: ["A walk or fresh air", "Familiar routine"], k: 2, note: "A quiet day with the usual routine." },
+      { c: 2, m: 2, sl: 0, ea: 0, no: ["Restless or pacing", "Worse in the evening"], he: ["Music", "Quiet time"], k: 1, note: "Noisy visitors in the afternoon. Restless and worse after tea." },
+      { c: 1, m: 3, sl: 0, ea: 0, no: ["Struggled to find words"], he: ["Photos and memories", "Music"], k: 2, note: "" },
+      { c: 1, m: 3, sl: 0, ea: 0, no: [], he: ["Music", "Company"], k: 3, note: "A calm day. Music and a cup of tea together." }
+    ];
+    return rows.map(function (r, i) {
+      var e = blankEntry(dayKey(addDays(today, -(rows.length - 1 - i))));
+      e.confusion = r.c; e.mood = r.m; e.sleep = r.sl; e.eating = r.ea; e.carer = r.k;
+      e.noticed = r.no.slice(); e.helped = r.he.slice(); e.note = r.note; e.sudden = !!r.sudden;
+      return e;
+    });
+  }
+
+  function reportEntries(store, o) { return inPeriod(store.entries, o.days, o.today); }
+  function periodDays(o) { var a = [], i; for (i = 0; i < o.days; i++) a.push(dayKey(addDays(o.today, -(o.days - 1 - i)))); return a; }
+  function factLines(list, o) {
+    var L = [], n;
+    function cnt(fn) { return list.filter(fn).length; }
+    var c = list.filter(function (e) { return e.confusion !== null; });
+    if (c.length) L.push("Confusion: more than usual or a lot on " + cnt(function (e) { return e.confusion !== null && e.confusion >= 2; }) + " of " + c.length + " days recorded.");
+    var s = list.filter(function (e) { return e.sleep !== null; });
+    if (s.length) L.push("Sleep: broken or hardly any on " + cnt(function (e) { return e.sleep !== null && e.sleep >= 1; }) + " of " + s.length + " days recorded.");
+    var ea = list.filter(function (e) { return e.eating !== null; });
+    if (ea.length) L.push("Eating and drinking: less than usual or very little on " + cnt(function (e) { return e.eating !== null && e.eating >= 1; }) + " of " + ea.length + " days recorded.");
+    var m = list.filter(function (e) { return e.mood !== null; });
+    if (m.length) L.push("Mood: average " + (m.reduce(function (a, e) { return a + e.mood + 1; }, 0) / m.length).toFixed(1) + " out of 5 (1 distressed, 5 very good).");
+    var no = topItems(list, "noticed").slice(0, 5);
+    if (no.length) L.push("Noticed: " + no.map(function (x) { return x.label.toLowerCase() + " (" + plural(x.count, "day") + ")"; }).join("; ") + ".");
+    var he = topItems(list, "helped").slice(0, 4);
+    if (he.length) L.push("Helped: " + he.map(function (x) { return x.label.toLowerCase() + " (" + plural(x.count, "day") + ")"; }).join("; ") + ".");
+    var sd = list.filter(function (e) { return e.sudden; }).map(function (e) { return shortDate(e.date); });
+    if (sd.length) L.push("Sudden change flagged on: " + sd.join(", ") + ".");
+    if (o.includeCarer) {
+      var k = list.filter(function (e) { return e.carer !== null; });
+      if (k.length) L.push("Carer wellbeing: struggling or tired on " + cnt(function (e) { return e.carer !== null && e.carer <= 1; }) + " of " + k.length + " days recorded.");
+    }
+    return L;
+  }
+  function noteLines(list, o) {
+    if (!o.includeNotes) return [];
+    return list.filter(function (e) { return e.note.trim(); }).slice(-5).map(function (e) { return shortDate(e.date) + ": " + e.note.trim(); });
+  }
+  function headerLines(store, list, o) {
+    var d = periodDays(o), L = [];
+    if (store.name.trim()) L.push("For: " + store.name.trim());
+    L.push("Period: " + shortDate(d[0]) + " to " + shortDate(d[d.length - 1]) + " " + o.today.getFullYear() + " (" + o.days + " days)");
+    L.push("Days logged: " + list.length + " of " + o.days);
+    if (store.example) L.push("Note: this is example data.");
+    return L;
+  }
+  function summaryText(store, o) {
+    var list = reportEntries(store, o);
+    var L = ["Alzheimer’s Together: carer’s summary"].concat(headerLines(store, list, o), [""], factLines(list, o));
+    var n = noteLines(list, o);
+    if (n.length) { L.push(""); L.push("Notes:"); n.forEach(function (x) { L.push("\u2022 " + x); }); }
+    L.push(""); L.push("Prepared by the carer from their own daily observations, to discuss with the GP or care team. This is not a diagnosis.");
+    return L.join("\n");
+  }
+  function csvCell(v) {
+    var t = v === null || v === undefined ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(t) && isNaN(Number(t))) t = "'" + t;
+    return '"' + t.replace(/"/g, '""') + '"';
+  }
+  function makeCSV(store, o) {
+    var list = reportEntries(store, o);
+    var head = ["date", "confusion_0_to_3", "confusion", "mood_1_to_5", "mood", "sleep", "eating", "noticed", "helped", "sudden_change"];
+    if (o.includeNotes) head.push("note");
+    if (o.includeCarer) head.push("carer_wellbeing_1_to_4", "carer_wellbeing");
+    var rows = [head];
+    list.forEach(function (e) {
+      var r = [e.date,
+        e.confusion !== null ? e.confusion : "", e.confusion !== null ? choices.confusion[e.confusion] : "",
+        e.mood !== null ? e.mood + 1 : "", e.mood !== null ? choices.mood[e.mood] : "",
+        e.sleep !== null ? choices.sleep[e.sleep] : "", e.eating !== null ? choices.eating[e.eating] : "",
+        e.noticed.join("; "), e.helped.join("; "), e.sudden ? "yes" : "no"];
+      if (o.includeNotes) r.push(e.note);
+      if (o.includeCarer) r.push(e.carer !== null ? e.carer + 1 : "", e.carer !== null ? choices.carer[e.carer] : "");
+      rows.push(r);
+    });
+    return "\uFEFF" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+  }
+  function downloadFile(content, mime, filename) {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function makePDF(store, o) {
+    var J = window.jspdf && window.jspdf.jsPDF;
+    if (!J) throw new Error("PDF tool missing");
+    var list = reportEntries(store, o), days = periodDays(o);
+    var byDate = {}; list.forEach(function (e) { byDate[e.date] = e; });
+    var doc = new J({ unit: "mm", format: "a4" });
+    var PW = 210, PH = 297, M = 16, CW = PW - M * 2, y = M, PT = 0.3528;
+    var TEAL = [31, 91, 107], INK = [27, 47, 54], SOFT = [68, 96, 106], LINE = [188, 210, 217];
+    function need(hh) { if (y + hh > PH - 16) { doc.addPage(); y = M; return true; } return false; }
+    function para(text, size, bold, color, gap, indent) {
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor.apply(doc, color || INK);
+      var x = M + (indent || 0), lines = doc.splitTextToSize(text, CW - (indent || 0)), lh = size * PT * 1.4;
+      need(lines.length * lh); doc.text(lines, x, y + size * PT); y += lines.length * lh + (gap || 0);
+    }
+    para("Alzheimer’s Together", 20, true, TEAL, 1);
+    para("Carer’s summary for the GP or care team", 12, false, INK, 4);
+    headerLines(store, list, o).forEach(function (t) { para(t, 10, false, INK, 0.5); });
+    y += 3;
+    var sudden = list.filter(function (e) { return e.sudden; });
+    if (sudden.length) {
+      var t = "Sudden change flagged on " + sudden.map(function (e) { return shortDate(e.date); }).join(", ") + ".";
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+      var tl = doc.splitTextToSize(t, CW - 8), bh = tl.length * 10 * PT * 1.4 + 6;
+      need(bh); doc.setFillColor(253, 235, 211); doc.setDrawColor(217, 138, 43); doc.setLineWidth(0.5);
+      doc.rect(M, y, CW, bh, "FD"); doc.setTextColor.apply(doc, INK); doc.text(tl, M + 4, y + 4.5 + 10 * PT * 0.6); y += bh + 4;
+    }
+    para("Summary", 13, true, TEAL, 1.5);
+    factLines(list, o).forEach(function (t2) { para("\u2022  " + t2, 10, false, INK, 1, 2); });
+    var nl = noteLines(list, o);
+    if (nl.length) { y += 2; para("Notes", 11, true, INK, 1); nl.forEach(function (t3) { para("\u2022  " + t3, 10, false, INK, 1, 2); }); }
+    y += 4;
+    para("Patterns", 13, true, TEAL, 2);
+    function chart(title, field, rgb, caption) {
+      var H = 24, sc = SCALE[field]; need(H + 18); para(title, 10, true, INK, 1);
+      var base = y + H, slot = CW / days.length, bw = Math.min(slot * 0.62, 9);
+      doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.3); doc.line(M, base, M + CW, base);
+      days.forEach(function (k, i) {
+        var e = byDate[k], cx = M + slot * i + slot / 2;
+        if (e && e[field] !== null) {
+          var hh = Math.max(((e[field] + sc.off) / sc.max) * H, 0.6);
+          doc.setFillColor.apply(doc, (e[field] + sc.off) === 0 ? SOFT : rgb); doc.rect(cx - bw / 2, base - hh, bw, hh, "F");
+        }
+        if (days.length <= 14 || i % 5 === 0 || i === days.length - 1) {
+          var lab = days.length === 7 ? parseDay(k).toLocaleDateString("en-GB", { weekday: "narrow" }) : String(parseDay(k).getDate());
+          doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor.apply(doc, SOFT); doc.text(lab, cx, base + 3.5, { align: "center" });
+        }
+      });
+      y = base + 6; para(caption, 8, false, SOFT, 4);
+    }
+    chart("Confusion", "confusion", [212, 128, 122], "Taller bars mean more confusion than usual. Days with no bar were not recorded.");
+    chart("Mood", "mood", [95, 163, 187], "Taller bars mean a better mood. Days with no bar were not recorded.");
+    if (o.includeCarer) chart("Carer wellbeing", "carer", [141, 123, 196], "Taller bars mean the carer was doing better.");
+    need(30); y += 2; para("Daily log", 13, true, TEAL, 2);
+    var cols = [{ h: "Date", w: 24 }, { h: "Confusion", w: 26 }, { h: "Mood", w: 20 }, { h: "Sleep", w: 22 }, { h: "Eating", w: 22 }, { h: "Noticed, helped and notes", w: CW - 114 }];
+    function drawHead() {
+      var x = M; doc.setFillColor(214, 236, 244); doc.rect(M, y, CW, 7, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor.apply(doc, INK);
+      cols.forEach(function (c) { doc.text(c.h, x + 1.5, y + 4.8); x += c.w; }); y += 7;
+    }
+    function row(cells) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+      var wrapped = cells.map(function (c, i) { return doc.splitTextToSize(String(c), cols[i].w - 3); });
+      var n = Math.max.apply(null, wrapped.map(function (a) { return a.length; })), lh = 8.5 * PT * 1.35, hh = n * lh + 3;
+      if (need(hh + 7)) drawHead();
+      doc.setTextColor.apply(doc, INK); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+      var x = M; wrapped.forEach(function (w, i) { doc.text(w, x + 1.5, y + 1.5 + 8.5 * PT); x += cols[i].w; });
+      y += hh; doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.2); doc.line(M, y, M + CW, y);
+    }
+    drawHead();
+    list.forEach(function (e) {
+      var last = [];
+      if (e.noticed.length) last.push("Noticed: " + e.noticed.join(", ") + ".");
+      if (e.helped.length) last.push("Helped: " + e.helped.join(", ") + ".");
+      if (e.sudden) last.push("Sudden change flagged.");
+      if (o.includeNotes && e.note.trim()) last.push("Note: " + e.note.trim());
+      if (o.includeCarer && e.carer !== null) last.push("Carer: " + choices.carer[e.carer].toLowerCase() + ".");
+      row([parseDay(e.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }),
+        e.confusion !== null ? choices.confusion[e.confusion] : "", e.mood !== null ? choices.mood[e.mood] : "",
+        e.sleep !== null ? choices.sleep[e.sleep] : "", e.eating !== null ? choices.eating[e.eating] : "", last.join("\n")]);
+    });
+    y += 3; para("Days with no check-in are not shown.", 8, false, SOFT, 0);
+    var pages = doc.getNumberOfPages(), i;
+    for (i = 1; i <= pages; i++) {
+      doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor.apply(doc, SOFT);
+      doc.text("Prepared by the carer from their own daily observations. Not a diagnosis or medical advice.", M, PH - 9);
+      doc.text("Page " + i + " of " + pages, PW - M, PH - 9, { align: "right" });
+    }
+    doc.setProperties({ title: "Alzheimer’s Together: carer’s summary" });
+    return doc.output("blob");
+  }
+
+  var store = emptyStore(), today = new Date(), entry = blankEntry(dayKey(today));
+  var tab = "today", warning = "", status = "", period = 7, removeDate = "", deleteAll = false;
+  var app = document.getElementById("app");
+
+  function applyTheme() {
+    var dark = store.theme ? store.theme === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", !!dark);
+    return !!dark;
+  }
+  function persist(next) {
+    store = next;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); warning = ""; return true; }
+    catch (err) {
+      warning = "Storage is blocked or full. Your check-ins are available while this page is open, but may be lost when you leave. You can download a report to keep them.";
+      return false;
+    }
+  }
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) store = parseStore(raw);
+    } catch (err) {
+      warning = "Your saved check-ins could not be opened. Storage may be blocked. New check-ins may not stay on this device.";
+    }
+  }
+  function entryFor(key) {
+    var f = store.entries.filter(function (e) { return e.date === key; })[0];
+    return f ? copy(f) : blankEntry(key);
+  }
+
+  function panel(opts, children) {
+    var p = h("aside", { class: "alert-panel" + (opts.support ? " support-panel" : "") },
+      h("span", null, icon(opts.support ? "heart" : "alert", 23)),
+      h("div", null, opts.title ? h("h3", { text: opts.title }) : null, children));
+    return p;
+  }
+  function segmented(name, values, current, onChange) {
+    return h("div", { class: "segmented", role: "group", "aria-label": name },
+      values.map(function (d) {
+        var input = h("input", { type: "radio", name: name, value: String(d), checked: current === d, onchange: function () { onChange(d); } });
+        return h("label", null, input, h("span", { text: "Last " + d + " days" }));
+      }));
+  }
+  function choiceQuestion(title, hint, field, tone, ic) {
+    var clearBtn = h("button", { type: "button", class: "btn link", text: "Clear answer", hidden: entry[field] === null, onclick: function () {
+      entry[field] = null; status = ""; setStatusText(); clearBtn.hidden = true;
+      Array.prototype.forEach.call(card.querySelectorAll("input"), function (i) { i.checked = false; });
+    } });
+    var grid = h("div", { class: "choice-grid" }, choices[field].map(function (label, index) {
+      var input = h("input", { type: "radio", name: field, checked: entry[field] === index, onchange: function () {
+        entry[field] = index; status = ""; setStatusText(); clearBtn.hidden = false;
+      } });
+      return h("label", { class: "choice-label" }, input, h("span", { text: label }));
+    }));
+    var card = h("section", { class: "question-card" + (tone ? " tone-" + tone : "") },
+      h("fieldset", null,
+        h("legend", null, h("span", { class: "row" }, ic ? icon(ic, 20) : null, title)),
+        hint ? h("p", { class: "hint", text: hint }) : h("div", { style: "height:0.75rem" }),
+        grid, clearBtn));
+    return card;
+  }
+  function multiQuestion(title, hint, field, options, ic) {
+    var grid = h("div", { class: "choice-grid" }, options.map(function (label) {
+      var input = h("input", { type: "checkbox", checked: entry[field].indexOf(label) >= 0, onchange: function (ev) {
+        var i = entry[field].indexOf(label);
+        if (ev.target.checked && i < 0) entry[field].push(label);
+        if (!ev.target.checked && i >= 0) entry[field].splice(i, 1);
+        status = ""; setStatusText();
+      } });
+      return h("label", { class: "choice-label" }, input, h("span", { text: label }));
+    }));
+    return h("section", { class: "question-card full-width" },
+      h("fieldset", null,
+        h("legend", null, h("span", { class: "row" }, icon(ic, 20), title)),
+        h("p", { class: "hint", text: hint }), grid));
+  }
+  function setStatusText() {
+    Array.prototype.forEach.call(document.querySelectorAll("#app .status.main-status"), function (n) { n.textContent = status; });
+  }
+
+  function renderToday(main) {
+    var existing = store.entries.some(function (e) { return e.date === entry.date; });
+    var support = needsCarerSupport(store.example ? [] : store.entries, today);
+    var suddenText = h("p", { role: "alert", text: entry.sudden ? MEDICAL_ADVICE : "If something feels suddenly different, tick this first." });
+    var suddenBox = h("input", { type: "checkbox", checked: entry.sudden, onchange: function (ev) {
+      entry.sudden = ev.target.checked; status = ""; setStatusText();
+      suddenText.textContent = entry.sudden ? MEDICAL_ADVICE : "If something feels suddenly different, tick this first.";
+      if (!entry.sudden) suddenText.removeAttribute("role"); else suddenText.setAttribute("role", "alert");
+    } });
+    if (!entry.sudden) suddenText.removeAttribute("role");
+
+    var dateInput = h("input", { type: "date", max: dayKey(today), value: entry.date, "aria-label": "Choose the check-in date", onchange: function (ev) {
+      var v = ev.target.value;
+      if (!v || v > dayKey(today)) { ev.target.value = entry.date; return; }
+      entry = entryFor(v); status = ""; render();
+    } });
+    var note = h("textarea", { id: "daily-note", maxlength: "400", placeholder: "What stood out today?", oninput: function (ev) {
+      entry.note = ev.target.value; status = ""; setStatusText(); count.textContent = entry.note.length + " / 400";
+    } });
+    note.value = entry.note;
+    var count = h("p", { class: "char-count", text: entry.note.length + " / 400" });
+
+    var form = h("form", { onsubmit: function (ev) {
+      ev.preventDefault();
+      if (!hasAnswers(entry)) { status = "Choose at least one answer, then save."; setStatusText(); return; }
+      var ok = persist(saveEntry(store, entry));
+      status = ok ? "Check-in saved for " + readableDate(entry.date) + ". You can come back and update it."
+        : "Check-in kept for this visit only. See the storage warning above.";
+      render();
+    } },
+      h("div", { class: "screen-heading" },
+        h("div", null, h("h2", { text: "Your daily check-in" }), h("p", { text: "Every question is optional. Just answer what you can." })),
+        h("label", { class: "date-button" }, icon("calendar", 20), pickerDate(entry.date), icon("chevron", 16), dateInput)),
+      panel({}, [h("label", { class: "sudden-label" }, suddenBox, "Sudden confusion or a sharp change in behaviour"), suddenText]),
+      h("div", { class: "question-grid" },
+        choiceQuestion("How confused were they today?", "Compared with a usual day for them.", "confusion", "confusion"),
+        choiceQuestion("How was their mood?", "Think about how they seemed overall.", "mood", "mood"),
+        choiceQuestion("How did they sleep last night?", null, "sleep", null, "moon"),
+        choiceQuestion("Eating and drinking", null, "eating", null, "utensils"),
+        multiQuestion("Did you notice any of these?", "Choose any that you noticed today.", "noticed", noticedOptions, "message"),
+        multiQuestion("What helped today?", "Little things count. Choose any that helped.", "helped", helpedOptions, "music"),
+        h("section", { class: "question-card full-width" },
+          h("div", { class: "note-header" },
+            h("h3", null, h("label", { for: "daily-note", style: "display:inline-flex;align-items:center;gap:0.5rem" }, icon("pen", 20), "Anything else to remember?")),
+            h("span", { class: "optional", text: "Optional" })),
+          h("p", { class: "hint", text: "A small detail you might want to mention at an appointment." }), note, count),
+        h("div", { class: "full-width" }, choiceQuestion("And how are you doing today?", "This is just for you. It stays on this device.", "carer", "carer"))),
+      support ? h("div", { class: "section-gap" }, panel({ support: true }, [h("p", { text: CARER_MESSAGE }), h("a", { href: "#support" }, "Find support ", icon("arrow", 17))])) : null,
+      h("div", { class: "save-row" },
+        h("span", { class: "privacy-note" }, icon("lock", 17), "Only saved in this browser, on this device."),
+        h("button", { type: "submit", class: "btn" }, icon("check", 20), existing && !store.example ? "Update check-in" : "Save check-in")),
+      h("p", { class: "status main-status", role: "status", text: status }));
+    main.append(form);
+  }
+
+  function chartCard(shown, field, title, tone, caption) {
+    var days = [], i, sc = SCALE[field];
+    for (i = 0; i < period; i++) days.push(dayKey(addDays(today, -(period - 1 - i))));
+    var by = {}; shown.forEach(function (e) { by[e.date] = e; });
+    var rec = shown.filter(function (e) { return e[field] !== null; });
+    var summary;
+    if (!rec.length) summary = "No answers in this period.";
+    else if (field === "confusion") summary = "Confusion was more than usual or a lot on " + rec.filter(function (e) { return e.confusion >= 2; }).length + " of " + rec.length + " days recorded.";
+    else if (field === "mood") summary = "Mood averaged " + (rec.reduce(function (a, e) { return a + e.mood + 1; }, 0) / rec.length).toFixed(1) + " out of 5 on days recorded.";
+    else summary = "You marked struggling or tired on " + rec.filter(function (e) { return e.carer <= 1; }).length + " of " + rec.length + " days recorded.";
+    var W = 320, H = 92, top = 6, left = 4, bottom = 20, plotH = H - top - bottom;
+    var slot = (W - left * 2) / days.length, bw = Math.min(slot * 0.62, 28), NS = "http://www.w3.org/2000/svg";
+    function se(tag, attrs) { var e = document.createElementNS(NS, tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); return e; }
+    var svg = se("svg", { class: "chart", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": title + " over the last " + days.length + " days. " + summary });
+    svg.append(se("line", { class: "base", x1: left, x2: W - left, y1: top + plotH, y2: top + plotH }));
+    days.forEach(function (k, idx) {
+      var cx = left + slot * idx + slot / 2, e = by[k];
+      if (e && e[field] !== null) {
+        var v = e[field] + sc.off, hh = Math.max((v / sc.max) * plotH, 2);
+        svg.append(se("rect", { class: "bar " + (v === 0 ? "zero" : tone), x: cx - bw / 2, y: top + plotH - hh, width: bw, height: hh, rx: 3 }));
+      }
+      var lab = days.length === 7 ? parseDay(k).toLocaleDateString("en-GB", { weekday: "narrow" }) : String(parseDay(k).getDate());
+      var t = se("text", { class: "tick", x: cx, y: H - 5, "text-anchor": "middle" }); t.textContent = lab; svg.append(t);
+    });
+    var cls = { conf: "confusion", mood: "mood", carer: "carer" }[tone];
+    return h("section", { class: "question-card tone-" + cls },
+      h("h3", { text: title }), svg,
+      h("p", { class: "hint", style: "margin:0.5rem 0 0.2rem", text: caption }), h("p", { style: "margin:0", text: summary }));
+  }
+  function frequencyCard(shown, field, title) {
+    var items = topItems(shown, field).slice(0, 5);
+    var card = h("section", { class: "question-card" }, h("h3", { text: title }));
+    if (!items.length) { card.append(h("p", { class: "hint", style: "margin-top:0.75rem", text: "No answers recorded in this period." })); return card; }
+    card.append(h("ul", { class: "stat-list" }, items.map(function (it) {
+      var pct = shown.length ? Math.round((it.count / shown.length) * 100) : 0;
+      return h("li", null, h("div", { class: "stat-label" }, h("span", { text: it.label }), h("span", { text: it.count + " of " + shown.length + " days" })),
+        h("div", { class: "meter", role: "img", "aria-label": it.label + ": " + it.count + " of " + shown.length + " days" }, h("i", { style: "width:" + pct + "%" })));
+    })));
+    return card;
+  }
+  function renderPatterns(main) {
+    var shown = inPeriod(store.entries, period, today);
+    var sudden = shown.filter(function (e) { return e.sudden; });
+    main.append(h("div", { class: "screen-heading" },
+      h("div", null, h("h2", { text: "Your patterns" }),
+        h("p", { text: store.entries.length >= 2 ? "You logged " + shown.length + " of the last " + period + " days." : "Small observations, over time." })),
+      store.entries.length >= 2 ? segmented("Chart period", [7, 14], period, function (d) { period = d; render(); }) : null));
+
+    if (store.entries.length < 2) {
+      main.append(h("section", { class: "empty-state" }, icon("chart", 32),
+        h("h3", { text: "A picture takes a little time" }),
+        h("p", { text: "Save a check-in on the Today tab. Once you have two or more, patterns will appear here." }),
+        h("a", { class: "btn outline", href: "#today" }, icon("calendar", 20), "Go to Today"),
+        store.entries.length === 0 ? h("div", { style: "margin-top:1rem" }, h("button", { type: "button", class: "btn link", text: "Load example data", onclick: function () {
+          var ex = makeExamples(today), next = copy(store); next.entries = ex; next.example = true; persist(next);
+          entry = entryFor(entry.date); render();
+        } })) : null));
+    } else {
+      if (sudden.length) main.append(panel({ title: "Sudden changes you noted" }, [
+        h("p", { text: sudden.map(function (e) { return readableDate(e.date); }).join(", ") }), h("p", { text: MEDICAL_ADVICE })]));
+      var sleepCounts = counts(shown, "sleep"), eatCounts = counts(shown, "eating");
+      function statCol(title, items) {
+        return h("div", null, h("strong", { text: title }),
+          items.length ? items.map(function (it) { return h("div", { class: "stat-label small" }, h("span", { text: it.label }), h("span", { text: plural(it.count, "day") })); })
+            : h("p", { class: "hint", text: "No answers in this period." }));
+      }
+      main.append(h("div", { class: "question-grid" },
+        h("div", { class: "full-width" }, chartCard(shown, "confusion", "Confusion", "conf", "Taller bars mean more confusion than usual.")),
+        chartCard(shown, "mood", "Mood", "mood", "Taller bars mean a better mood."),
+        chartCard(shown, "carer", "How you are doing", "carer", "Taller bars mean you were doing better."),
+        h("section", { class: "question-card full-width" },
+          h("h3", { style: "display:flex;align-items:center;gap:0.5rem" }, icon("moon", 20), "Sleep and eating"),
+          h("div", { class: "question-grid", style: "margin-bottom:0" }, statCol("Sleep last night", sleepCounts), statCol("Eating and drinking", eatCounts))),
+        frequencyCard(shown, "noticed", "What you noticed"),
+        frequencyCard(shown, "helped", "What helped")));
+    }
+    main.append(h("div", { class: "section-gap" }, exportCard()));
+
+    var det = h("details", { class: "section-gap" }, h("summary", { text: "All check-ins (" + store.entries.length + ")" }));
+    store.entries.slice().reverse().forEach(function (e) {
+      var btn = h("button", { type: "button", class: "btn ghost sm", onclick: function () {
+        if (removeDate !== e.date) { removeDate = e.date; render(true); return; }
+        var next = copy(store); next.entries = next.entries.filter(function (x) { return x.date !== e.date; });
+        if (!next.entries.length) next.example = false;
+        persist(next); if (entry.date === e.date) entry = blankEntry(e.date);
+        removeDate = ""; status = "Check-in removed for " + readableDate(e.date) + "."; render();
+      } }, icon("trash", 18), removeDate === e.date ? "Tap again to confirm" : "Remove");
+      det.append(h("article", { class: "log-entry" },
+        h("div", { class: "log-entry-header" }, h("strong", { text: readableDate(e.date) }), btn),
+        e.sudden ? h("p", { class: "warning", text: "Sudden change flagged" }) : null,
+        h("p", { text: "Confusion: " + answerLabel(e, "confusion") + ". Mood: " + answerLabel(e, "mood") + "." }),
+        h("p", { text: "Sleep: " + answerLabel(e, "sleep") + ". Eating: " + answerLabel(e, "eating") + "." }),
+        h("p", { text: "How you were doing: " + answerLabel(e, "carer") + "." }),
+        e.noticed.length ? h("p", { text: "Noticed: " + e.noticed.join("; ") }) : null,
+        e.helped.length ? h("p", { text: "Helped: " + e.helped.join("; ") }) : null,
+        e.note ? h("p", { text: e.note }) : null));
+    });
+    main.append(det, h("p", { class: "status main-status", role: "status", text: status }));
+  }
+
+  var exp = { days: 14, includeNotes: true, includeCarer: false };
+  function exportCard() {
+    var statusEl = h("p", { class: "status", role: "status" });
+    var warn = h("p", { class: "warning", text: "There are no check-ins in this period. Choose a longer one." });
+    var actions = h("div", { class: "export-actions" });
+    var previewHost = h("div", { style: "margin-top:0.75rem" });
+    var fallbackMode = false;
+    function opts() { return { days: exp.days, includeNotes: exp.includeNotes, includeCarer: exp.includeCarer, today: today }; }
+    function hasEntries() { return inPeriod(store.entries, exp.days, today).length > 0; }
+    function refresh() {
+      var text = summaryText(store, opts()), ok = hasEntries();
+      warn.hidden = ok;
+      Array.prototype.forEach.call(actions.querySelectorAll("button"), function (b) { b.disabled = !ok; });
+      clear(previewHost);
+      if (fallbackMode) {
+        var ta = h("textarea", { id: "copy-fallback", class: "summary-box", readonly: true, rows: "12", onfocus: function (ev) { ev.target.select(); } });
+        ta.value = text;
+        previewHost.append(h("label", { for: "copy-fallback", class: "field-label", text: "Summary to copy" }), ta);
+      } else {
+        previewHost.append(h("details", null, h("summary", { text: "Preview the summary text" }), h("pre", { class: "summary-preview", text: text })));
+      }
+    }
+    function run(kind) {
+      if (!hasEntries()) { statusEl.textContent = "There are no check-ins in this period. Choose a longer one."; return; }
+      statusEl.textContent = ""; fallbackMode = false;
+      var o = opts();
+      try {
+        if (kind === "copy") {
+          var text = summaryText(store, o);
+          var failed = function () { fallbackMode = true; statusEl.textContent = "Copying is blocked. Select the summary below and copy it yourself."; refresh(); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { statusEl.textContent = "Summary copied. You can paste it wherever you choose."; }, failed);
+          } else { failed(); }
+        } else if (kind === "pdf") {
+          downloadFile(makePDF(store, o), "application/pdf", "alzheimers-together-report-" + dayKey(today) + ".pdf");
+          statusEl.textContent = "PDF report prepared and sent to your browser’s downloads.";
+        } else {
+          downloadFile(makeCSV(store, o), "text/csv;charset=utf-8", "alzheimers-together-data-" + dayKey(today) + ".csv");
+          statusEl.textContent = "CSV data prepared and sent to your browser’s downloads.";
+        }
+      } catch (err) {
+        statusEl.textContent = "The file could not be prepared. Please try again, or copy the summary instead.";
+      }
+    }
+    actions.append(
+      h("button", { type: "button", class: "btn", onclick: function () { run("pdf"); } }, icon("download", 20), "Download PDF report"),
+      h("button", { type: "button", class: "btn outline", onclick: function () { run("csv"); } }, icon("download", 20), "Download data (CSV)"),
+      h("button", { type: "button", class: "btn outline", onclick: function () { run("copy"); } }, icon("copy", 20), "Copy summary"));
+
+    var nameInput = h("input", { type: "text", id: "person-name", maxlength: "80", autocomplete: "off", placeholder: "Their name", oninput: function (ev) {
+      var next = copy(store); next.name = ev.target.value.slice(0, 80); persist(next); refresh();
+    } });
+    nameInput.value = store.name;
+    var card = h("section", { class: "question-card" },
+      h("div", { class: "export-heading" }, icon("file", 23), h("h3", { text: "Share with your doctor" })),
+      h("p", { class: "hint", text: "Make a report from your check-ins to bring to an appointment. It is built on this device. It only leaves it if you save, copy or send it yourself." }),
+      h("div", { class: "export-form" },
+        h("div", null, h("label", { for: "person-name", class: "field-label" }, "Name of the person ", h("span", { class: "optional", text: "(optional)" })), nameInput),
+        h("div", null, h("span", { class: "field-label", text: "Report period" }), segmented("Report period", [7, 14, 30], exp.days, function (d) { exp.days = d; statusEl.textContent = ""; refresh(); }))),
+      h("fieldset", { class: "export-include" }, h("legend", { class: "field-label", text: "Include" }),
+        h("label", null, h("input", { type: "checkbox", checked: exp.includeNotes, onchange: function (ev) { exp.includeNotes = ev.target.checked; statusEl.textContent = ""; refresh(); } }), "My notes"),
+        h("label", null, h("input", { type: "checkbox", checked: exp.includeCarer, onchange: function (ev) { exp.includeCarer = ev.target.checked; statusEl.textContent = ""; refresh(); } }), "How I am doing"),
+        h("p", { class: "hint", text: "Your own wellbeing answers are left out unless you tick this." })),
+      warn, actions, statusEl, previewHost);
+    refresh();
+    return card;
+  }
+
+  function renderSupport(main) {
+    var support = needsCarerSupport(store.example ? [] : store.entries, today);
+    main.append(h("div", { class: "screen-heading" }, h("div", null, h("h2", { text: "A little support" }), h("p", { text: "You don’t have to manage everything alone." }))));
+    main.append(panel({ title: "When to get medical help" }, h("p", { text: MEDICAL_ADVICE })));
+    if (support) main.append(panel({ support: true, title: "Your wellbeing matters" }, h("p", { text: CARER_MESSAGE })));
+    var del = h("button", { type: "button", class: "btn outline", onclick: function () {
+      if (!deleteAll) { deleteAll = true; render(true); return; }
+      var next = emptyStore(); next.theme = store.theme; persist(next);
+      entry = blankEntry(dayKey(today)); deleteAll = false; status = "All check-ins and the saved name have been deleted."; render();
+    } }, icon("trash", 20), deleteAll ? "Tap again to confirm" : "Delete all check-ins");
+    main.append(h("div", { class: "question-grid" },
+      h("section", { class: "question-card" },
+        h("h3", { style: "display:flex;align-items:center;gap:0.5rem" }, icon("phone", 21), "Someone to talk to"),
+        h("div", { class: "helpline" }, h("h4", { text: "Dementia UK helpline" }),
+          h("a", { href: "tel:08008886678" }, icon("phone", 19), "0800 888 6678"),
+          h("a", { href: "mailto:helpline@dementiauk.org" }, icon("mail", 18), "helpline@dementiauk.org"),
+          h("p", null, "9am to 9pm Monday to Friday", h("br"), "9am to 5pm Saturday and Sunday")),
+        h("div", { class: "helpline" }, h("h4", { text: "Carers UK helpline" }),
+          h("a", { href: "tel:08088087777" }, icon("phone", 19), "0808 808 7777"),
+          h("p", { text: "9am to 6pm Monday to Friday" }))),
+      h("section", { class: "question-card support-panel" },
+        h("h3", { style: "display:flex;align-items:center;gap:0.5rem" }, icon("leaf", 21), "Looking after yourself"),
+        h("p", { text: "Your health matters as much as theirs." }),
+        h("ul", { class: "support-list" },
+          h("li", null, h("strong", { text: "Seek support." }), " Ask your council for a carer’s assessment."),
+          h("li", null, h("strong", { text: "Share your experiences." }), " Carer groups and helplines can be a listening ear."),
+          h("li", null, h("strong", { text: "Take a break." }), " Ask about respite care."),
+          h("li", null, h("strong", { text: "Keep in touch" }), " with friends and family."),
+          h("li", null, h("strong", { text: "Plan ahead." }), " Consider a Lasting Power of Attorney while they can still make decisions.")),
+        h("p", { text: "If their behaviour worries you, speak to the GP or care team rather than coping alone." })),
+      h("section", { class: "question-card full-width blue-panel" },
+        h("h3", { style: "display:flex;align-items:center;gap:0.5rem" }, icon("shield", 21), "About this tracker"),
+        h("p", { text: "Your check-ins stay in this browser on this device. Nothing is sent anywhere unless you choose to download, copy or share a report." }),
+        h("p", { text: "This tracker does not diagnose Alzheimer’s disease or work out a stage. It is not medical advice; speak to a doctor, pharmacist or nurse." }),
+        h("p", { class: "hint", text: "Deleting check-ins also deletes the saved name. This cannot be undone." }),
+        del,
+        deleteAll ? h("button", { type: "button", class: "btn ghost", text: "Cancel", onclick: function () { deleteAll = false; render(true); } }) : null)));
+    main.append(h("p", { class: "status main-status", role: "status", text: status }));
+  }
+
+  var TITLES = {
+    today: ["One day at a time.", "A few small observations can help you see the bigger picture. Take a moment for their day, and for yours."],
+    patterns: ["A little perspective.", "Your everyday observations, brought together. Something useful to take to your next appointment."],
+    support: ["You’re not on your own.", "Help for them. Support for you. There’s someone to turn to when you need a hand."]
+  };
+  function render(keepScroll) {
+    var y = window.pageYOffset;
+    var dark = applyTheme();
+    clear(app);
+    var tabs = [["today", "Today", "calendar"], ["patterns", "Patterns", "chart"], ["support", "Support", "support"]];
+    var img = h("img", { src: "together-illustration.png", alt: "A family carer and an older woman sharing a quiet cup of tea", onerror: function (ev) { ev.target.style.display = "none"; } });
+    var header = h("header", { class: "app-header" }, h("div", { class: "header-inner" },
+      h("div", { class: "brand-row" },
+        h("div", { class: "brand" }, h("span", { class: "brand-mark" }, icon("heart", 34)),
+          h("div", null, h("div", { class: "brand-name" }, "Alzheimer’s Together ", h("span", null, "tracker")), h("div", { class: "brand-subtitle", text: "For families and carers" }))),
+        h("div", { class: "header-tools" },
+          h("span", { class: "private-label" }, icon("shield", 17), "Private to this device"),
+          h("button", { type: "button", class: "icon-btn", "aria-label": dark ? "Use light mode" : "Use dark mode", title: dark ? "Use light mode" : "Use dark mode", onclick: function () {
+            var next = copy(store); next.theme = dark ? "light" : "dark"; persist(next); render(true);
+          } }, icon(dark ? "sun" : "moon", 22)))),
+      h("div", { class: "intro" }, h("div", null, h("h1", { text: TITLES[tab][0] }), h("p", { text: TITLES[tab][1] })), img),
+      h("nav", { class: "tab-nav", "aria-label": "Tracker screens" }, tabs.map(function (t) {
+        return h("a", { class: "tab-link", href: "#" + t[0], "aria-current": tab === t[0] ? "page" : null }, icon(t[2], 20), t[1]);
+      }))));
+    var main = h("main", { class: "main" });
+    if (warning) main.append(h("p", { class: "warning", role: "alert", text: warning }));
+    if (store.example) {
+      main.append(h("div", { class: "example-banner" }, h("span", { text: "You are looking at example data, not real check-ins." }),
+        h("button", { type: "button", class: "btn outline sm", text: "Remove example data", onclick: function () {
+          var next = copy(store); next.entries = []; next.example = false; persist(next);
+          entry = blankEntry(entry.date); status = "Example data removed."; render();
+        } })));
+    }
+    if (tab === "today") renderToday(main);
+    else if (tab === "patterns") renderPatterns(main);
+    else renderSupport(main);
+    var footer = h("footer", { class: "footer" }, h("p", null, icon("heart", 15), "Part of the Alzheimer’s Together guide for families and carers."));
+    app.append(header, main, footer);
+    document.title = "Alzheimer’s Together tracker | Daily check-ins for carers";
+    if (keepScroll) window.scrollTo(0, y);
+  }
+  function sync() {
+    var hash = window.location.hash.slice(1);
+    tab = hash === "patterns" || hash === "support" ? hash : "today";
+    status = ""; deleteAll = false; removeDate = "";
+    render();
+    window.scrollTo(0, 0);
+  }
+  loadStore();
+  today = new Date();
+  entry = entryFor(dayKey(today));
+  window.addEventListener("hashchange", sync);
+  sync();
+})();
+</script>
+</body>
+</html>
